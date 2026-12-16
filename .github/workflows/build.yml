@@ -1,0 +1,43 @@
+name: Build JIDU6101 custom firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch OpenWrt Image Builder (25.12.6, mediatek/filogic)
+        run: |
+          BASE="https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic"
+          IB=$(curl -fsSL "$BASE/" | grep -o 'openwrt-imagebuilder-25.12.6-mediatek-filogic\.Linux-x86_64[^"]*' | head -1)
+          echo "image builder: $IB"
+          curl -fsSL "$BASE/$IB" -o "$IB"
+          tar -xf "$IB"
+          mv openwrt-imagebuilder-* ib
+
+      - name: Build image with custom overlay
+        run: |
+          cp -r files ib/files
+          cd ib
+          make image \
+            PROFILE="jiorouter_ax6000-jidu6101" \
+            PACKAGES="luci luci-app-package-manager luci-app-firewall zoneinfo-asia -wpad-basic-mbedtls wpad-mbedtls" \
+            FILES="files"
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          cp ib/bin/targets/mediatek/filogic/*jiorouter* out/ 2>/dev/null || true
+          cp ib/bin/targets/mediatek/filogic/* out/ 2>/dev/null || true
+          ls -la out/
+          sha256sum out/* > out/SHA256SUMS || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jidu6101-custom-firmware
+          path: out/

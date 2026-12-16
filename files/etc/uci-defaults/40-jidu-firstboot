@@ -1,0 +1,40 @@
+#!/bin/sh
+# uci-defaults: first-boot setup for JIDU6101 custom firmware
+echo "JIDU6101 first-boot setup" > /dev/kmsg
+
+# system identity + timezone
+uci set system.@system[0].hostname='JIDU6101'
+uci set system.@system[0].zonename='Asia/Kolkata'
+uci set system.@system[0].timezone='<+0530>-5:30'
+
+# wireless: unified HomeWifi, band steering
+uci set wireless.radio0.channel='11'
+uci set wireless.radio0.htmode='HE20'
+uci set wireless.radio0.country='IN'
+uci set wireless.default_radio0.ssid='HomeWifi'
+uci set wireless.default_radio0.encryption='sae-mixed'
+uci set wireless.default_radio0.key='1234578'
+uci set wireless.default_radio0.disabled='0'
+uci set wireless.radio1.channel='36'
+uci set wireless.radio1.htmode='HE80'
+uci set wireless.radio1.country='IN'
+uci set wireless.default_radio1.ssid='HomeWifi'
+uci set wireless.default_radio1.encryption='sae-mixed'
+uci set wireless.default_radio1.key='1234578'
+uci set wireless.default_radio1.disabled='0'
+uci commit wireless
+
+# uhttpd: serve glass dashboard at / and CGI at /www/jidu-status
+uci set uhttpd.@uhttpd[0].cgi_prefix='/cgi-bin /www/jidu-status'
+uci commit uhttpd
+
+# default mode: advanced
+/usr/bin/mode-switch advanced 2>/dev/null
+
+# LED monitor service
+/etc/init.d/ledmon enable
+/etc/init.d/ledmon start 2>/dev/null
+
+# this script runs once
+rm -f /etc/uci-defaults/40-jidu-firstboot
+exit 0

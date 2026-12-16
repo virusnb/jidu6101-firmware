@@ -1,0 +1,49 @@
+#!/bin/sh
+# wifi160: experimental 160MHz lab test for the 5G radio.
+# The MT7986A silicon supports 160MHz, but this board's factory calibration
+# data has no 160MHz gain tables, so hostapd.add_iface fails. This script
+# re-tests the capability (e.g. after driver/caldata changes) with proper
+# DFS CAC waiting, and auto-reverts. Logs evidence either way.
+
+saved_ch=$(uci -q get wireless.radio1.channel)
+saved_ht=$(uci -q get wireless.radio1.htmode)
+saved_dis=$(uci -q get wireless.default_radio1.disabled)
+
+uci set wireless.default_radio1.disabled='0'
+uci commit wireless
+
+try() {
+  ch=$1
+  echo "=== HE160 attempt on channel $ch (DFS CAC can take 60s+) ==="
+  uci set wireless.radio1.channel=$ch
+  uci set wireless.radio1.htmode='HE160'
+  uci commit wireless
+  wifi reload
+  n=0
+  while [ $n -lt 24 ]; do
+    w=$(iw dev phy1-ap0 info 2>/dev/null | grep -o 'width: [0-9]* MHz' | awk '{print $2}')
+    if [ "$w" = "160" ]; then
+      echo "RESULT: 160MHz ACTIVE on channel $ch"
+      iw dev phy1-ap0 info | grep -E 'channel|txpower'
+      return 0
+    fi
+    sleep 5
+    n=$((n+1))
+  done
+  echo "RESULT: channel $ch failed"
+  logread | grep 'phy1' | grep -iE 'cac|radar|fail' | tail -5
+  return 1
+}
+
+ok=0
+try 50 || ok=1
+[ $ok -ne 0 ] && try 106 || ok=1
+
+uci set wireless.radio1.channel="$saved_ch"
+uci set wireless.radio1.htmode="$saved_ht"
+uci set wireless.default_radio1.disabled="$saved_dis"
+uci commit wireless
+wifi reload
+sleep 12
+echo "reverted to ${saved_ht} ch${saved_ch}; phy1: $(cat /sys/class/net/phy1-ap0/operstate 2>/dev/null || echo absent)"
+[ $ok -eq 0 ] && echo "verdict: 160MHz WORKS (driver/caldata changed?)" || echo "verdict: still limited by factory calibration (see README)"

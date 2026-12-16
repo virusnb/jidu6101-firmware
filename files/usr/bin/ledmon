@@ -1,0 +1,33 @@
+#!/bin/sh
+# ledmon: tri-state status LED monitor
+# red = uplink dead | blue = uplink ok, no internet | green = internet ok
+GATEWAY="$(ip route | awk '/default/{print $3; exit}')"
+[ -z "$GATEWAY" ] && GATEWAY="192.168.1.1"
+
+set_one() { # $1=led to light
+  for l in red:status green:status blue:status; do
+    echo none > /sys/class/leds/$l/trigger
+    echo 0 > /sys/class/leds/$l/brightness
+  done
+  echo none > /sys/class/leds/$1/trigger
+  echo 1 > /sys/class/leds/$1/brightness
+}
+
+state=""
+while true; do
+  if ping -c 1 -W 2 "$GATEWAY" >/dev/null 2>&1; then
+    if ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1; then
+      cur=green:status
+    else
+      cur=blue:status
+    fi
+  else
+    cur=red:status
+  fi
+  if [ "$cur" != "$state" ]; then
+    set_one "$cur"
+    logger -t ledmon "state: $state -> $cur"
+    state=$cur
+  fi
+  sleep 15
+done
