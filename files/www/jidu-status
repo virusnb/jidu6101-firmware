@@ -1,5 +1,6 @@
 #!/bin/sh
-# jidu-status CGI: JSON status + mode switch endpoint (served via /www/jidu-status)
+# jidu-status CGI v2: JSON status + mode switch + WAN throughput metering
+
 mode_current() { cat /etc/jidu-mode 2>/dev/null || echo unknown; }
 
 out_json() {
@@ -30,9 +31,6 @@ elif [ $wan_ok -eq 1 ]; then state=blue
 else state=red; fi
 
 lan_ip=$(ip -4 addr show br-lan 2>/dev/null | awk '/inet/{print $2; exit}')
-wan_ip=""
-[ -f /proc/net/route ] && wan_ip=$(ip -4 addr show 2>/dev/null | awk '/inet/{print $2}' | grep -v "^127\." | head -1)
-
 c24=$(iw dev phy0-ap0 station dump 2>/dev/null | grep -c Station)
 c5=$(iw dev phy1-ap0 station dump 2>/dev/null | grep -c Station)
 leases=0
@@ -42,6 +40,22 @@ fw=$(cat /etc/openwrt_release 2>/dev/null | grep DISTRIB_RELEASE | cut -d"'" -f2
 w5=$(iw dev phy1-ap0 info 2>/dev/null | grep -o 'width: [0-9]* MHz' | awk '{print $2}')
 w2=$(iw dev phy0-ap0 info 2>/dev/null | grep -o 'width: [0-9]* MHz' | awk '{print $2}')
 
+# WAN throughput: delta counters vs last sample in /tmp/jidu-rate
+rx=0; tx=0
+set -- $(awk '$1 ~ /^wan:$/ {print $2, $10}' /proc/net/dev 2>/dev/null)
+if [ -n "$1" ]; then
+  rx_b=$1; tx_b=$2; now=$(date +%s)
+  if [ -f /tmp/jidu-rate ]; then
+    read -r p_rx p_tx p_ts < /tmp/jidu-rate
+    dt=$((now - p_ts))
+    if [ "$dt" -ge 2 ] && [ "$dt" -le 60 ]; then
+      rx=$(( (rx_b - p_rx) * 8 / dt / 1000000 ))
+      tx=$(( (tx_b - p_tx) * 8 / dt / 1000000 ))
+    fi
+  fi
+  echo "$rx_b $tx_b $now" > /tmp/jidu-rate
+fi
+
 out_json
-printf '{"state":"%s","lan":"%s","gateway":"%s","wan_ok":%d,"inet_ok":%d,"clients24":%s,"clients5":%s,"width2":"%s","width5":"%s","leases":%s,"uptime":%s,"mode":"%s","fw":"%s","host":"%s"}\n' \
-  "$state" "$lan_ip" "$gw" "$wan_ok" "$inet_ok" "$c24" "$c5" "$w2" "$w5" "$leases" "$up" "$(mode_current)" "$fw" "$(uci get system.@system[0].hostname 2>/dev/null)"
+printf '{"state":"%s","lan":"%s","gateway":"%s","wan_ok":%d,"inet_ok":%d,"clients24":%s,"clients5":%s,"width2":"%s","width5":"%s","leases":%s,"uptime":%s,"mode":"%s","fw":"%s","host":"%s","rx_mbps":%s,"tx_mbps":%s}\n' \
+  "$state" "$lan_ip" "$gw" "$wan_ok" "$inet_ok" "$c24" "$c5" "$w2" "$w5" "$leases" "$up" "$(mode_current)" "$fw" "$(uci get system.@system[0].hostname 2>/dev/null)" "$rx" "$tx"

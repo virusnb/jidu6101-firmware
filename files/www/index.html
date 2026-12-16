@@ -5,74 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JIDU6101</title>
 <style>
-:root{--ok:#30d158;--warn:#0a84ff;--bad:#ff453a;--glass:rgba(255,255,255,.09);--txt:#f5f5f7}
+:root{--ok:#30d158;--warn:#64d2ff;--bad:#ff453a;--txt:#f5f7ff}
 *{box-sizing:border-box;margin:0}
-body{min-height:100vh;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:var(--txt);
-background:linear-gradient(135deg,#0b1020 0%,#101a33 40%,#1a1040 100%);
-background-attachment:fixed;display:flex;justify-content:center;padding:24px 14px}
-.wrap{width:100%;max-width:860px}
-h1{font-size:22px;font-weight:600;letter-spacing:.3px;margin:8px 4px 2px}
-.sub{color:rgba(255,255,255,.45);font-size:13px;margin:0 4px 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.card{background:var(--glass);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);
-border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:18px;box-shadow:0 8px 32px rgba(0,0,0,.35);
-transition:transform .25s ease}
-.card:hover{transform:translateY(-2px)}
-.k{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.45);margin-bottom:8px}
-.v{font-size:20px;font-weight:600}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 10px currentColor}
-.big{grid-column:span 2;text-align:center;padding:26px}
-.big .v{font-size:26px}
-.modebox{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-button{flex:1;min-width:130px;padding:13px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.16);
-background:rgba(255,255,255,.08);color:var(--txt);font-size:14px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
-button:disabled{opacity:.4;cursor:wait}
-button.active{background:rgba(48,209,88,.22);border-color:rgba(48,209,88,.5)}
-.linkrow{margin-top:22px;text-align:center}
-a{color:rgba(255,255,255,.6);font-size:13px;text-decoration:none}
-@media(max-width:480px){.big{grid-column:span 1}.v{font-size:17px}.big .v{font-size:20px}}
+html,body{height:100%}
+body{font-family:-apple-system,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--txt);
+background:#05060f;overflow-x:hidden;display:flex;justify-content:center;padding:28px 16px}
+
+/* liquid glass backdrop: drifting light blobs */
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;filter:blur(70px) saturate(1.3);opacity:.75}
+.blob{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
+.b1{width:52vw;height:52vw;background:radial-gradient(circle at 35% 35%,#4f46ff,transparent 60%);top:-14vw;left:-10vw}
+.b2{width:44vw;height:44vw;background:radial-gradient(circle at 60% 40%,#0affb4,transparent 62%);bottom:-16vw;right:-8vw;animation-duration:32s;animation-delay:-8s}
+.b3{width:34vw;height:34vw;background:radial-gradient(circle at 50% 50%,#ff3d9a,transparent 60%);top:38%;left:55%;animation-duration:38s;animation-delay:-16s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(7vw,-6vh) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.blob{animation:none}}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:880px}
+h1{font-size:24px;font-weight:700;letter-spacing:.2px;margin:6px 6px 2px;
+background:linear-gradient(90deg,#fff,#cfd6ff 60%,#9fb4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:rgba(245,247,255,.5);font-size:13px;margin:0 6px 22px}
+
+.glass{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);
+border-radius:26px;border:1px solid rgba(255,255,255,.16);overflow:hidden;
+box-shadow:0 18px 50px rgba(2,4,18,.55), inset 0 1px 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(255,255,255,.06);
+transition:transform .35s cubic-bezier(.2,.9,.25,1.2),box-shadow .35s}
+.glass:hover{transform:translateY(-3px);box-shadow:0 26px 60px rgba(2,4,18,.6), inset 0 1px 0 rgba(255,255,255,.3)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;
+background:linear-gradient(120deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 22%,transparent 42%);
+mix-blend-mode:screen}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:16px}
+.card{padding:18px 18px 16px}
+.k{font-size:10.5px;text-transform:uppercase;letter-spacing:1.4px;color:rgba(245,247,255,.48);margin-bottom:9px;font-weight:600}
+.v{font-size:21px;font-weight:650;letter-spacing:.2px}
+.unit{font-size:12px;font-weight:500;color:rgba(245,247,255,.55);margin-left:3px}
+.hint{margin-top:7px;font-size:11.5px;color:rgba(245,247,255,.42)}
+
+.hero{grid-column:span 2;text-align:center;padding:28px 22px 22px}
+.hero .v{font-size:25px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:9px;vertical-align:middle;box-shadow:0 0 14px currentColor;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 24px currentColor}}
+@media(max-width:520px){.hero{grid-column:span 1}}
+
+.seg{display:inline-flex;background:rgba(10,12,26,.45);border:1px solid rgba(255,255,255,.14);border-radius:17px;padding:4px;gap:4px;margin-top:20px}
+.seg button{border:0;background:transparent;color:rgba(245,247,255,.65);padding:10px 22px;border-radius:13px;
+font-size:13.5px;font-weight:600;cursor:pointer;transition:all .3s cubic-bezier(.2,.9,.25,1.2)}
+.seg button.on{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.72));color:#0b1030;box-shadow:0 4px 14px rgba(255,255,255,.25)}
+.seg button:disabled{opacity:.45;cursor:wait}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#0affb4,#64d2ff);transition:width .6s ease}
+.linkrow{margin-top:24px;text-align:center}
+a{color:rgba(245,247,255,.55);font-size:13px;text-decoration:none;padding:9px 16px;border-radius:14px;
+border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);backdrop-filter:blur(12px)}
+a:hover{color:#fff}
 </style>
 </head>
-<body><div class="wrap">
-<h1>JIDU6101</h1><p class="sub" id="host">connecting…</p>
-<div class="grid">
-  <div class="card big"><div class="k">internet status</div><div class="v" id="state">…</div>
-    <div class="modebox">
-      <button id="easy">Easy mode<br><small>bridged AP</small></button>
-      <button id="advanced">Advanced mode<br><small>full router</small></button>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <h1>JIDU6101</h1><p class="sub" id="host">connecting…</p>
+  <div class="grid">
+    <div class="glass card hero">
+      <div class="k">internet status</div>
+      <div class="v" id="state">…</div>
+      <div class="seg">
+        <button id="easy">Easy</button>
+        <button id="advanced">Advanced</button>
+      </div>
+      <div class="hint" id="modehint"></div>
     </div>
+    <div class="glass card"><div class="k">wan ↓ down</div><div class="v"><span id="rx">0</span><span class="unit">Mbps</span></div><div class="bar"><i id="rxbar"></i></div></div>
+    <div class="glass card"><div class="k">wan ↑ up</div><div class="v"><span id="tx">0</span><span class="unit">Mbps</span></div><div class="bar"><i id="txbar"></i></div></div>
+    <div class="glass card"><div class="k">lan ip</div><div class="v" id="lan">–</div><div class="hint" id="gwhint"></div></div>
+    <div class="glass card"><div class="k">2.4 ghz</div><div class="v" id="c24">–</div><div class="hint" id="w2">clients · width</div></div>
+    <div class="glass card"><div class="k">5 ghz</div><div class="v" id="c5">–</div><div class="hint" id="w5">clients · width</div></div>
+    <div class="glass card"><div class="k">dhcp leases</div><div class="v" id="leases">–</div></div>
+    <div class="glass card"><div class="k">uptime</div><div class="v" id="up">–</div></div>
   </div>
-  <div class="card"><div class="k">lan ip</div><div class="v" id="lan">–</div></div>
-  <div class="card"><div class="k">gateway</div><div class="v" id="gw">–</div></div>
-  <div class="card"><div class="k">2.4ghz clients</div><div class="v" id="c24">–</div><div class="sub" id="w2"></div></div>
-  <div class="card"><div class="k">5ghz clients</div><div class="v" id="c5">–</div><div class="sub" id="w5"></div></div>
-  <div class="card"><div class="k">dhcp leases</div><div class="v" id="leases">–</div></div>
-  <div class="card"><div class="k">uptime</div><div class="v" id="up">–</div></div>
-</div>
-<div class="linkrow"><a href="/cgi-bin/luci">Open LuCI (full admin) →</a></div>
+  <div class="linkrow"><a href="/cgi-bin/luci">Open LuCI — full OpenWrt admin →</a></div>
 </div>
 <script>
+const $=id=>document.getElementById(id);
 function fmt(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
 return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`}
+function bar(id,mbps){$(id).textContent=mbps>=0?mbps:0;$(id+"bar").style.width=Math.min(100,mbps*2)+"%"}
 async function tick(){
- try{const r=await fetch('/www/jidu-status',{cache:'no-store'});const j=await r.json();
- const S={green:['ok','Internet is up'],blue:['warn','WAN up · no internet'],red:['bad','Uplink down']}[j.state]||['bad','unknown'];
- const el=document.getElementById('state');
- el.innerHTML=`<span class="dot" style="color:${S[0]};background:${S[0]}"></span>${S[1]}`;
- document.getElementById('host').textContent=(j.host||'')+' · OpenWrt '+(j.fw||'')+' · mode: '+j.mode;
- lan.textContent=j.lan||'–'; gw.textContent=j.gateway||'–';
- c24.textContent=j.clients24;c5.textContent=j.clients5;
- w2.textContent=j.width2?j.width2+' MHz':'';w5.textContent=j.width5?j.width5+' MHz':'';
- leases.textContent=j.leases;up.textContent=fmt(+j.uptime||0);
- easy.classList.toggle('active',j.mode==='easy');
- advanced.classList.toggle('active',j.mode==='advanced');
- }catch(e){document.getElementById('state').textContent='router unreachable'}
+ try{const j=await(await fetch('/www/jidu-status',{cache:'no-store'})).json();
+ const S={green:['#30d158','Internet is up'],blue:['#64d2ff','WAN up · no internet'],red:['#ff453a','Uplink down']}[j.state]||['#ff453a','unknown'];
+ $('state').innerHTML=`<span class="dot" style="color:${S[0]};background:${S[0]}"></span>${S[1]}`;
+ $('host').textContent=(j.host||'')+' · OpenWrt '+(j.fw||'');
+ $('lan').textContent=j.lan||'–';$('gwhint').textContent='via '+j.gateway;
+ $('c24').textContent=j.clients24;$('c5').textContent=j.clients5;
+ $('w2').textContent=(j.width2||'?')+' MHz channel';
+ $('w5').textContent=(j.width5||'?')+' MHz channel';
+ $('leases').textContent=j.leases;$('up').textContent=fmt(+j.uptime||0);
+ $('easy').classList.toggle('on',j.mode==='easy');
+ $('advanced').classList.toggle('on',j.mode==='advanced');
+ $('modehint').textContent=j.mode==='easy'?'bridged AP · upstream serves DHCP':'full router · own DHCP at '+j.lan;
+ bar('rx',+j.rx_mbps||0);bar('tx',+j.tx_mbps||0);
+ }catch(e){$('state').textContent='router unreachable'}
 }
-easy.onclick=()=>{if(confirm('Switch to EASY mode (bridged AP)?\nRouter briefly drops the network.'))send('easy')};
-advanced.onclick=()=>{if(confirm('Switch to ADVANCED mode (full router)?\nRouter briefly drops the network.'))send('advanced')};
-async function send(m){easy.disabled=advanced.disabled=true;
+$('easy').onclick=()=>{if(confirm('Switch to EASY mode?\nRouter acts as bridged AP; your gateway serves DHCP.\nBrief network drop.'))send('easy')};
+$('advanced').onclick=()=>{if(confirm('Switch to ADVANCED mode?\nFull router with own DHCP (192.168.1.1).\nBrief network drop.'))send('advanced')};
+async function send(m){$('easy').disabled=$('advanced').disabled=true;
  try{await fetch('/www/jidu-status',{method:'POST',body:'action=switch&mode='+m})}catch(e){}
- setTimeout(()=>{easy.disabled=advanced.disabled=false;tick()},4000);tick()}
-tick();setInterval(tick,5000);
+ setTimeout(()=>{$('easy').disabled=$('advanced').disabled=false;tick()},5000);tick()}
+tick();setInterval(tick,3000);
 </script>
 </body></html>

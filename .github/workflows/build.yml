@@ -21,7 +21,9 @@ jobs:
           IB="openwrt-imagebuilder-25.12.6-mediatek-filogic.Linux-x86_64.tar.zst"
           curl -fsSL "$BASE/$IB" -o "$IB"
           tar -I unzstd -xf "$IB"
-          rm -rf ib && mv openwrt-imagebuilder-* ib
+          # remove the tarball BY NAME so the next glob matches only the extracted dir
+          rm -rf ib "$IB"
+          mv openwrt-imagebuilder-* ib
 
       - name: Build image with custom overlay
         run: |
