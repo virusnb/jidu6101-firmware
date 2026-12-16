@@ -24,6 +24,22 @@ jobs:
           # remove the tarball BY NAME so the next glob matches only the extracted dir
           rm -rf ib "$IB"
           mv openwrt-imagebuilder-* ib
+      - name: Patch ImageBuilder GetABISuffix bug (openwrt/asu#1684)
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path("ib/Makefile")
+          s = p.read_text()
+          old = "$(shell $(APK) query --fields tags --match provides $(1) | grep openwrt:abiversion | awk -F= '{print $$2; exit}')"
+          new = "$(shell $(APK) query --fields tags --match provides $(1) | tr ' ' '\\n' | grep '^openwrt:abiversion=' | cut -d= -f2)"
+          if old in s:
+              p.write_text(s.replace(old, new))
+              print("GetABISuffix patched (upstream fix from PR 21660)")
+          elif new in s:
+              print("already patched")
+          else:
+              raise SystemExit("pattern not found - Makefile format changed?")
+          PYEOF
 
       - name: Build image with custom overlay
         run: |
