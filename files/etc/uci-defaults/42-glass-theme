@@ -1,0 +1,2 @@
+uci set luci.main.mediaurlbase='/luci-static/glass'
+uci commit luci
