@@ -1,0 +1,5 @@
+config settings 'settings'
+	option enabled '1'
+	option auto_install '0'
+	option time '03:00'
+	option repo 'virusnb/jidu6101-firmware'
