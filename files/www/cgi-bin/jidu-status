@@ -1,11 +1,7 @@
 #!/bin/sh
-# jidu-status CGI v2: JSON status + mode switch + WAN throughput metering
-
+# jidu-status CGI v3: status + clients detail + system health
 mode_current() { cat /etc/jidu-mode 2>/dev/null || echo unknown; }
-
-out_json() {
-  printf 'Content-Type: application/json\r\nCache-Control: no-store\r\n\r\n'
-}
+out_json() { printf 'Content-Type: application/json\r\nCache-Control: no-store\r\n\r\n'; }
 
 if [ "$REQUEST_METHOD" = "POST" ]; then
   read -r body
@@ -25,22 +21,25 @@ gw=$(ip route | awk '/default/{print $3; exit}')
 wan_ok=0; inet_ok=0
 [ -n "$gw" ] && ping -c 1 -W 2 "$gw" >/dev/null 2>&1 && wan_ok=1
 [ $wan_ok -eq 1 ] && ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1 && inet_ok=1
-
-if [ $inet_ok -eq 1 ]; then state=green
-elif [ $wan_ok -eq 1 ]; then state=blue
-else state=red; fi
+[ $inet_ok -eq 1 ] && state=green || { [ $wan_ok -eq 1 ] && state=blue || state=red; }
 
 lan_ip=$(ip -4 addr show br-lan 2>/dev/null | awk '/inet/{print $2; exit}')
 c24=$(iw dev phy0-ap0 station dump 2>/dev/null | grep -c Station)
 c5=$(iw dev phy1-ap0 station dump 2>/dev/null | grep -c Station)
-leases=0
-[ -f /tmp/dhcp.leases ] && leases=$(grep -c . /tmp/dhcp.leases)
+leases=0; [ -f /tmp/dhcp.leases ] && leases=$(grep -c . /tmp/dhcp.leases)
 up=$(cut -d. -f1 /proc/uptime)
 fw=$(cat /etc/openwrt_release 2>/dev/null | grep DISTRIB_RELEASE | cut -d"'" -f2)
 w5=$(iw dev phy1-ap0 info 2>/dev/null | grep -o 'width: [0-9]* MHz' | awk '{print $2}')
 w2=$(iw dev phy0-ap0 info 2>/dev/null | grep -o 'width: [0-9]* MHz' | awk '{print $2}')
+ch5=$(iw dev phy1-ap0 info 2>/dev/null | grep -o 'channel [0-9]*' | head -1 | awk '{print $2}')
+ch2=$(iw dev phy0-ap0 info 2>/dev/null | grep -o 'channel [0-9]*' | head -1 | awk '{print $2}')
+p5=$(iw dev phy1-ap0 info 2>/dev/null | grep -o 'txpower [0-9.]*' | head -1 | awk '{print $2}')
+p2=$(iw dev phy0-ap0 info 2>/dev/null | grep -o 'txpower [0-9.]*' | head -1 | awk '{print $2}')
+mem_used=$(free 2>/dev/null | awk '/Mem:/{print $3}')
+mem_tot=$(free 2>/dev/null | awk '/Mem:/{print $2}')
+loadavg=$(cut -d' ' -f1-3 /proc/loadavg)
 
-# WAN throughput: delta counters vs last sample in /tmp/jidu-rate
+# WAN throughput delta
 rx=0; tx=0
 set -- $(awk '$1 ~ /^wan:$/ {print $2, $10}' /proc/net/dev 2>/dev/null)
 if [ -n "$1" ]; then
@@ -56,6 +55,30 @@ if [ -n "$1" ]; then
   echo "$rx_b $tx_b $now" > /tmp/jidu-rate
 fi
 
+# clients detail: band|mac|signal|rx-rate|tx-rate|connected-since
+clients=""
+for w in phy0-ap0 phy1-ap0; do
+  iw dev $w station dump 2>/dev/null | awk -v w="$w" '
+    /^Station/{mac=$2}
+    /signal:/{sig=$2}
+    /rx bitrate:/{rx=$3}
+    /tx bitrate:/{tx=$3}
+    /connected time:/{ct=$3" "$4" "$5}
+    END{}
+    /^[0-9a-f]{2}:/{}
+  '
+  iw dev $w station dump 2>/dev/null | awk -v w="$w" '
+    /^Station/ { if (mac!="") print record; mac=$2; record=w"|"$2 }
+    /signal:/ { record=record"|"$2 }
+    /rx bitrate:/ { record=record"|"$3 }
+    /tx bitrate:/ { record=record"|"$3 }
+    /connected time:/ { record=record"|"$3" "$4" "$5 }
+    END { if (mac!="") print record }
+  ' >> /tmp/jidu-clients 2>/dev/null
+done
+jclients=$(cat /tmp/jidu-clients 2>/dev/null | tr '\n' ';' )
+rm -f /tmp/jidu-clients
+
 out_json
-printf '{"state":"%s","lan":"%s","gateway":"%s","wan_ok":%d,"inet_ok":%d,"clients24":%s,"clients5":%s,"width2":"%s","width5":"%s","leases":%s,"uptime":%s,"mode":"%s","fw":"%s","host":"%s","rx_mbps":%s,"tx_mbps":%s}\n' \
-  "$state" "$lan_ip" "$gw" "$wan_ok" "$inet_ok" "$c24" "$c5" "$w2" "$w5" "$leases" "$up" "$(mode_current)" "$fw" "$(uci get system.@system[0].hostname 2>/dev/null)" "$rx" "$tx"
+printf '{"state":"%s","lan":"%s","gateway":"%s","wan_ok":%d,"inet_ok":%d,"clients24":%s,"clients5":%s,"width2":"%s","width5":"%s","ch2":"%s","ch5":"%s","p2":"%s","p5":"%s","mem_used":"%s","mem_tot":"%s","load":"%s","leases":%s,"uptime":%s,"mode":"%s","fw":"%s","host":"%s","rx_mbps":%s,"tx_mbps":%s,"clients":"%s"}\n' \
+  "$state" "$lan_ip" "$gw" "$wan_ok" "$inet_ok" "$c24" "$c5" "$w2" "$w5" "$ch2" "$ch5" "$p2" "$p5" "$mem_used" "$mem_tot" "$loadavg" "$leases" "$up" "$(mode_current)" "$fw" "$(uci get system.@system[0].hostname 2>/dev/null)" "$rx" "$tx" "$jclients"
