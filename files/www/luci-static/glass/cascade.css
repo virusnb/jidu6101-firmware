@@ -132,3 +132,122 @@ h2,h3,.cbi-section-title,legend,label,.cbi-value-title{color:#f5f7ff !important}
 ::selection{background:rgba(124,140,255,.4)}
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:5px}
+
+/* ====== luci-theme-glass v2: modern tables, graphs, bars, forms ====== */
+
+/* progress bars (memory/storage/connections) */
+.cbi-progressbar{
+  position:relative;height:14px;border-radius:8px;overflow:hidden;
+  background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.10) !important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+}
+.cbi-progressbar>div{
+  height:100% !important;border-radius:8px !important;
+  background:linear-gradient(90deg,#0affb4,#64d2ff 60%,#7c8cff) !important;
+  box-shadow:0 0 12px rgba(10,255,180,.45);
+  transition:width .5s cubic-bezier(.2,.9,.25,1.1) !important;
+}
+.cbi-progressbar>div[style*="0%"],.cbi-progressbar>div[style*="0.00%"]{box-shadow:none}
+
+/* network status iface boxes */
+.ifacebox{border:1px solid rgba(255,255,255,.12) !important;border-radius:14px !important;overflow:hidden;
+  background:rgba(255,255,255,.05) !important;backdrop-filter:blur(12px)}
+.ifacebox-head{padding:8px 14px;font-weight:600}
+.ifacebox-head.active{background:linear-gradient(90deg,rgba(48,209,88,.25),rgba(100,210,255,.15)) !important;color:#fff}
+.ifacebox-body{padding:10px 14px}
+
+/* tables: dark, rounded, hover, sticky-ish headers */
+.table,.cbi-section-table{
+  border-collapse:separate;border-spacing:0 !important;
+  background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(255,255,255,.09) !important;border-radius:14px !important;overflow:hidden;
+}
+.table th,.cbi-section-table th,thead td{
+  background:rgba(255,255,255,.06) !important;color:rgba(245,247,255,.65) !important;
+  font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;padding:10px 12px !important;border:0 !important
+}
+.table td,.cbi-section-table td{padding:10px 12px !important;border:0 !important;border-top:1px solid rgba(255,255,255,.06) !important}
+.table tbody tr:hover td,.cbi-section-table tr:hover td{background:rgba(124,140,255,.08) !important}
+td>.cbi-dropdown,td>select{max-width:100%}
+
+/* forms */
+.cbi-value{padding:6px 0}
+input[type=text],input[type=password],input[type=number],input[type=file],select,textarea{
+  border-radius:10px !important;padding:8px 12px !important;min-height:34px;
+  transition:border .2s,box-shadow .2s !important
+}
+input:focus,select:focus,textarea:focus{
+  outline:0 !important;border-color:rgba(124,140,255,.65) !important;
+  box-shadow:0 0 0 3px rgba(124,140,255,.18) !important
+}
+.cbi-button{padding:8px 16px !important;border-radius:11px !important;transition:all .25s !important}
+.cbi-button:hover{transform:translateY(-1px)}
+.cbi-button-remove,.cbi-button-neutral{opacity:.85}
+.cbi-input-checkbox,.cbi-input-radio{accent-color:#7c8cff}
+
+/* tabs (top-level navigation + page tabs) */
+.tabs,.cbi-tabmenu{border:0 !important;background:transparent !important}
+.tabs>li,.cbi-tabmenu>li{
+  background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.10) !important;
+  border-radius:12px !important;margin:0 4px !important;transition:all .25s !important
+}
+.tabs>li:hover,.cbi-tabmenu>li:hover{background:rgba(255,255,255,.10) !important}
+.tabs>li.cbi-tab-selected a,.cbi-tabmenu>li.selected a,
+.tabs>li a:hover,.cbi-tabmenu>li:hover a{color:#fff !important}
+.tabs>li.cbi-tab-selected,.cbi-tabmenu>li.selected{
+  background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.6)) !important;
+  box-shadow:0 4px 14px rgba(255,255,255,.2) !important
+}
+.tabs>li.cbi-tab-selected a,.cbi-tabmenu>li.selected a{color:#0b1030 !important}
+
+/* dropdown menus */
+.dropdown-menu,.cbi-dropdown{
+  background:rgba(12,15,30,.92) !important;backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.14) !important;border-radius:14px !important;
+  box-shadow:0 18px 50px rgba(2,4,18,.55) !important
+}
+.dropdown-menu>li>a,.cbi-dropdown>ul>li{color:#f5f7ff !important}
+.dropdown-menu>li:hover,.cbi-dropdown>ul>li:hover{background:rgba(124,140,255,.15) !important}
+
+/* alerts + badges */
+.alert-message,.alert{border-radius:16px !important;border:1px solid rgba(255,255,255,.12) !important;
+  backdrop-filter:blur(16px) !important;background:rgba(255,255,255,.06) !important}
+.alert-message.info,.alert-info{background:rgba(100,210,255,.10) !important;color:#bfe7ff !important}
+.alert-message.warning,.alert-warning{background:rgba(255,214,10,.08) !important;color:#ffe9a3 !important}
+.alert-message.error,.alert-danger{background:rgba(255,69,58,.10) !important;color:#ffc9c4 !important}
+.label,.badge{border-radius:9px !important;padding:3px 9px !important;font-weight:600}
+
+/* modal */
+.modal{border-radius:20px !important}
+.modal .modal-content{padding:18px}
+
+/* port status + generic svgs */
+.port_status svg,.network-status-table svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+svg{max-width:100%}
+
+/* spinning loader */
+.spinning,.applyst{position:relative}
+.luci.glow{box-shadow:0 0 0 0 rgba(124,140,255,.4)}
+
+/* luci real-time graph styling (svg paths/axes injected by js) */
+svg{background:transparent !important}
+svg .grid,svg line.grid{stroke:rgba(255,255,255,.06) !important}
+svg path[stroke="#00ff00"],svg path[stroke="#0f0"]{stroke:#0affb4 !important}
+svg path[stroke="#0000ff"],svg path[stroke="#00f"]{stroke:#7c8cff !important}
+svg path[stroke="#ff0000"],svg path[stroke="#f00"]{stroke:#ff453a !important}
+svg path[stroke="#ff8000"],svg path[stroke="orange"]{stroke:#ffd60a !important}
+svg path[stroke="#808080"],svg path[stroke="gray"]{stroke:rgba(255,255,255,.35) !important}
+svg rect[fill="#000000"],svg rect[fill="black"]{fill:rgba(255,255,255,.03) !important}
+svg text{fill:rgba(245,247,255,.55) !important;font-size:10px !important}
+
+/* cbi map description + section titles */
+.cbi-map-descr,.cbi-section-descr{color:rgba(245,247,255,.55) !important}
+.cbi-section-title,.cbi-section>h3{
+  display:inline-block;padding:8px 16px;border-radius:14px;
+  background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.10) !important
+}
+
+/* login page */
+.cbi-map,.login-form{max-width:480px;margin:8vh auto}
+.cbi-map .card{padding:26px !important}
+
