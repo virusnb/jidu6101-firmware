@@ -327,18 +327,6 @@
 			]
 		}
 	},
-	"admin/settings/hardware": {
-		"title": "Hardware extensions",
-		"order": 22,
-		"action": {
-			"type": "firstchild"
-		},
-		"depends": {
-			"acl": [
-				"luci-app-cortex"
-			]
-		}
-	},
 	"admin/settings/system": {
 		"action": {
 			"type": "alias",
