@@ -25,7 +25,6 @@ uci set wireless.default_radio1.disabled='0'
 uci commit wireless
 
 # uhttpd: serve glass dashboard at / and CGI at /www/jidu-status
-uci set uhttpd.@uhttpd[0].cgi_prefix='/cgi-bin /www/jidu-status'
 uci commit uhttpd
 
 # default mode: advanced

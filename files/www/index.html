@@ -91,7 +91,7 @@ function fmt(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.fl
 return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m`}
 function bar(id,mbps){$(id).textContent=mbps>=0?mbps:0;$(id+"bar").style.width=Math.min(100,mbps*2)+"%"}
 async function tick(){
- try{const j=await(await fetch('/www/jidu-status',{cache:'no-store'})).json();
+ try{const j=await(await fetch('/cgi-bin/jidu-status',{cache:'no-store'})).json();
  const S={green:['#30d158','Internet is up'],blue:['#64d2ff','WAN up · no internet'],red:['#ff453a','Uplink down']}[j.state]||['#ff453a','unknown'];
  $('state').innerHTML=`<span class="dot" style="color:${S[0]};background:${S[0]}"></span>${S[1]}`;
  $('host').textContent=(j.host||'')+' · OpenWrt '+(j.fw||'');
@@ -109,7 +109,7 @@ async function tick(){
 $('easy').onclick=()=>{if(confirm('Switch to EASY mode?\nRouter acts as bridged AP; your gateway serves DHCP.\nBrief network drop.'))send('easy')};
 $('advanced').onclick=()=>{if(confirm('Switch to ADVANCED mode?\nFull router with own DHCP (192.168.1.1).\nBrief network drop.'))send('advanced')};
 async function send(m){$('easy').disabled=$('advanced').disabled=true;
- try{await fetch('/www/jidu-status',{method:'POST',body:'action=switch&mode='+m})}catch(e){}
+ try{await fetch('/cgi-bin/jidu-status',{method:'POST',body:'action=switch&mode='+m})}catch(e){}
  setTimeout(()=>{$('easy').disabled=$('advanced').disabled=false;tick()},5000);tick()}
 tick();setInterval(tick,3000);
 </script>
