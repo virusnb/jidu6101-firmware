@@ -9,5 +9,13 @@
 		"depends": {
 			"acl": [ "luci-glass" ]
 		}
+	},
+	"admin/luci-advanced": {
+		"title": "Advanced (LuCI)",
+		"order": 200,
+		"action": {
+			"type": "html",
+			"file": "/www/advanced.html"
+		}
 	}
 }
