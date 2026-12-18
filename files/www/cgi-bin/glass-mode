@@ -1,0 +1,19 @@
+#!/bin/sh
+echo "Content-Type: application/json
+Cache-Control: no-store
+
+"
+MODE=$(uci -q get luci.glass.mode || echo advanced)
+if [ "$REQUEST_METHOD" = "POST" ]; then
+  read -r body
+  m=$(printf '%s' "$body" | sed -n 's/.*mode=\([a-z]*\).*/\1/p')
+  if [ "$m" = "easy" ] || [ "$m" = "advanced" ]; then
+    uci set luci.glass.mode="$m"
+    uci commit luci
+    printf '{"mode":"%s"}\n' "$m"
+    exit 0
+  fi
+  printf '{"error":"bad mode"}\n'
+  exit 0
+fi
+printf '{"mode":"%s"}\n' "$MODE"

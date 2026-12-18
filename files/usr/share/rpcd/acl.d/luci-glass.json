@@ -1,0 +1,34 @@
+{
+	"luci-glass": {
+		"description": "Glass Easy Setup page",
+		"read": {
+			"ubus": {
+				"system": [ "board", "info" ],
+				"luci": [ "getFeatures", "getInitList" ],
+				"file": [ "list" ]
+			},
+			"uci": [ "wireless", "network", "dhcp", "system", "luci", "firewall" ],
+			"file": {
+				"/tmp/dhcp.leases": [ "read" ],
+				"/proc/uptime": [ "read" ],
+				"/proc/loadavg": [ "read" ],
+				"/proc/net/dev": [ "read" ],
+				"/etc/openwrt_release": [ "read" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"system": [ "reboot" ],
+				"uci": [ "apply", "commit" ],
+				"luci": [ "setInitEnabled", "getInitList" ],
+				"file": [ "remove" ]
+			},
+			"uci": [ "wireless", "network", "dhcp", "system", "luci", "firewall" ],
+			"file": {
+				"/etc/config/*": [ "write" ],
+				"/tmp/*": [ "write" ],
+				"/etc/banner": [ "write" ]
+			}
+		}
+	}
+}

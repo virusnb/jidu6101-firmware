@@ -9,6 +9,7 @@
 	import { getuid, getspnam } from 'luci.core';
 
 	const boardinfo = ubus.call('system', 'board');
+		const glassMode = ubus.call('uci', 'get', { config: 'luci', section: 'glass', option: 'mode' })?.value || 'advanced';
 	const darkpref = (theme == 'bootstrap-dark' ? 'true' : (theme == 'bootstrap-light' ? 'false' : null));
 
 	http.prepare_content('text/html; charset=UTF-8');
@@ -55,7 +56,7 @@ svg polyline,svg path{stroke-linecap:round !important;stroke-linejoin:round !imp
 </style>
 <script>
 (function(){
-  var ICONS={"Status":"📊","System":"⚙️","Network":"🌐","Logout":"⏻","Overview":"🧭","Routing":"🗺️","Firewall":"🧱","System Log":"📜","Processes":"⚙️","Channel Analysis":"📡","Realtime Graphs":"📈","Administration":"🔑","Software":"📦","Startup":"⏱️","Scheduled Tasks":"⏰","LED Configuration":"💡","Backup / Flash Firmware":"💾","Reboot":"🔁","Interfaces":"🔌","Wireless":"📶","DHCP":"📋","DNS":"🧭","Diagnostics":"🩺"};
+  var GM="{{ glassMode || 'advanced' }}"; window.GLASS_MODE=GM; var ICONS={"Status":"­ƒôè","System":"ÔÜÖ´©Å","Network":"­ƒîÉ","Logout":"ÔÅ╗","Overview":"­ƒº¡","Routing":"­ƒù║´©Å","Firewall":"­ƒº▒","System Log":"­ƒô£","Processes":"ÔÜÖ´©Å","Channel Analysis":"­ƒôí","Realtime Graphs":"­ƒôê","Administration":"­ƒöæ","Software":"­ƒôª","Startup":"ÔÅ▒´©Å","Scheduled Tasks":"ÔÅ░","LED Configuration":"­ƒÆí","Backup / Flash Firmware":"­ƒÆ¥","Reboot":"­ƒöü","Interfaces":"­ƒöî","Wireless":"­ƒôÂ","DHCP":"­ƒôï","DNS":"­ƒº¡","Diagnostics":"­ƒ®║"};
   var PALETTE=["#7c8cff","#0affb4","#64d2ff","#ff3d9a","#ffd60a","#ff9f43","#a78bfa","#34d399"];
   var NAMED={green:"#0affb4",blue:"#7c8cff",red:"#ff453a",gray:"#9fb4ff",orange:"#ffd60a",yellow:"#ffd60a",black:"rgba(255,255,255,.22)",white:"rgba(245,247,255,.85)"};
   function hash(s){var h=0;for(var i=0;i<(s||"").length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h}
@@ -110,7 +111,25 @@ svg polyline,svg path{stroke-linecap:round !important;stroke-linejoin:round !imp
         }
       }
       icons();
-      new MutationObserver(icons).observe(document.body,{childList:true,subtree:true});
+      var mb=document.getElementById('glass-mode-btn');
+      if(mb){mb.textContent=(GM==='easy')?'Advanced mode':'Easy mode';
+        mb.onclick=function(){var m=(GM==='easy')?'advanced':'easy';
+          mb.disabled=true;
+          fetch('/cgi-bin/glass-mode',{method:'POST',body:'mode='+m}).then(function(){location.reload()}).catch(function(){mb.disabled=false})
+        }
+      }
+      function filterMenu(){
+        if(window.GLASS_MODE!=='easy')return;
+        var allow={'Easy Setup':1,'Status':1,'Logout':1};
+        var tm=document.getElementById('topmenu');
+        if(tm){for(var i=0;i<tm.children.length;i++){
+          var li=tm.children[i];var a=li.querySelector('a');
+          var t=(a?(a.dataset&&a.dataset.title?a.dataset.title:a.textContent):'').trim();
+          if(!allow[t])li.style.display='none';
+        }}
+      }
+      filterMenu();
+      new MutationObserver(function(){icons();filterMenu()}).observe(document.body,{childList:true,subtree:true});
     });
   }catch(e){}
 })();
@@ -122,7 +141,7 @@ svg polyline,svg path{stroke-linecap:round !important;stroke-linejoin:round !imp
 		<header>
 			<a class="brand" href="/">{{ striptags(boardinfo.hostname ?? '?') }}</a>
 			<ul class="nav" id="topmenu" style="display:none"></ul>
-			<div id="indicators" class="pull-right"></div>
+			<div id="indicators" class="pull-right"><button id="glass-mode-btn" class="glass-mode-btn"></button></div>
 		</header>
 
 		<div id="maincontent" class="container">

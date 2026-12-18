@@ -1,0 +1,13 @@
+{
+	"admin/glass/easy": {
+		"title": "Easy Setup",
+		"order": 1,
+		"action": {
+			"type": "view",
+			"path": "glass/easy"
+		},
+		"depends": {
+			"acl": [ "luci-glass" ]
+		}
+	}
+}
