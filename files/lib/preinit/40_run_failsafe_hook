@@ -1,0 +1,19 @@
+#!/bin/sh /etc/rc.common
+# PATCHED (JIDU firmware): failsafe engages ONLY via the deliberate button
+# mechanism (/tmp/failsafe_button written by rc.button/reset) or an explicit
+# kernel cmdline flag - never from console-noise keypresses, because this
+# device has no serial console to exit a stuck failsafe hold.
+
+run_failsafe_hook() {
+    [ "$pi_preinit_no_failsafe" = "y" ] && return
+    if [ "$FAILSAFE" = "true" ] && { [ -e /tmp/failsafe_button ] || grep -q 'failsafe=' /proc/cmdline; }; then
+	lock /tmp/.failsafe
+	boot_run_hook failsafe
+	while [ ! -e /tmp/sysupgrade ]; do
+	    lock -w /tmp/.failsafe
+	done
+	exit
+    fi
+}
+
+boot_hook_add preinit_main run_failsafe_hook
