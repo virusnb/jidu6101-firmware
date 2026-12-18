@@ -251,3 +251,16 @@ svg text{fill:rgba(245,247,255,.55) !important;font-size:10px !important}
 .cbi-map,.login-form{max-width:480px;margin:8vh auto}
 .cbi-map .card{padding:26px !important}
 
+
+
+/* ====== glass v3: menu, cards, typography polish ====== */
+header .nav,.navbar-nav{display:flex;align-items:center;gap:6px}
+header .nav>li>a,.navbar-nav>li>a{padding:9px 16px;border-radius:14px;transition:background .25s,color .25s}
+header .nav>li:hover>a,header .nav>li.active>a{background:rgba(255,255,255,.10) !important}
+header .nav>li>a::after{content:"▾";font-size:9px;margin-left:5px;opacity:.6}
+.cbi-section,.card,.cbi-map>.card{margin-bottom:18px}
+.cbi-section>h3,.cbi-section-title{margin:4px 6px 14px}
+.cbi-value-field .cbi-button{min-width:80px}
+.cbi-dropdown{border-radius:12px !important}
+#maincontent>.container{padding-top:14px}
+.glass-ico{display:inline-block;width:18px;text-align:center}

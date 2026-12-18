@@ -43,7 +43,79 @@
 		{% endif %}
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
 		<script src="{{ resource }}/cbi.js?v=26.345.78775~a82301f"></script>
-	</head>
+	
+<style>
+/* glass v3: menu icons + graph polish */
+.glass-ico{margin-right:8px;font-size:15px;filter:saturate(1.25)}
+header .nav>li>a,.navbar-nav>li>a{display:flex;align-items:center}
+.cbi-section,.card{border-radius:22px !important}
+svg{border-radius:14px !important;background:rgba(255,255,255,.035) !important;border:1px solid rgba(255,255,255,.08) !important;filter:drop-shadow(0 6px 20px rgba(2,4,18,.45))}
+svg polyline,svg path{stroke-linecap:round !important;stroke-linejoin:round !important}
+.table tbody tr{transition:background .2s ease}
+</style>
+<script>
+(function(){
+  var ICONS={"Status":"📊","System":"⚙️","Network":"🌐","Logout":"⏻","Overview":"🧭","Routing":"🗺️","Firewall":"🧱","System Log":"📜","Processes":"⚙️","Channel Analysis":"📡","Realtime Graphs":"📈","Administration":"🔑","Software":"📦","Startup":"⏱️","Scheduled Tasks":"⏰","LED Configuration":"💡","Backup / Flash Firmware":"💾","Reboot":"🔁","Interfaces":"🔌","Wireless":"📶","DHCP":"📋","DNS":"🧭","Diagnostics":"🩺"};
+  var PALETTE=["#7c8cff","#0affb4","#64d2ff","#ff3d9a","#ffd60a","#ff9f43","#a78bfa","#34d399"];
+  var NAMED={green:"#0affb4",blue:"#7c8cff",red:"#ff453a",gray:"#9fb4ff",orange:"#ffd60a",yellow:"#ffd60a",black:"rgba(255,255,255,.22)",white:"rgba(245,247,255,.85)"};
+  function hash(s){var h=0;for(var i=0;i<(s||"").length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h}
+  function recolor(el){
+    ["stroke","fill"].forEach(function(a){
+      var v=el.getAttribute(a);
+      if(!v||v==="none"||v.indexOf("url")===0)return;
+      if(/^[0-9.]+$/.test(v))return;
+      var k=v.toLowerCase();
+      if(NAMED[k]){el.setAttribute(a,NAMED[k]);return}
+      if(/^#[0-9a-f]{6}$/i.test(v)){el.setAttribute(a,PALETTE[hash(v)%PALETTE.length]);return}
+    });
+    el.setAttribute("stroke-width","1.7");
+    el.setAttribute("stroke-linecap","round");
+    el.setAttribute("stroke-linejoin","round");
+  }
+  function walkSVG(root){
+    var els=root.querySelectorAll?root.querySelectorAll("polyline,path,circle"):[];
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.dataset&&el.dataset.glassDone)continue;
+      if(el.dataset)el.dataset.glassDone="1";
+      recolor(el);
+    }
+  }
+  function walkNode(n){if(n.nodeType!==1)return;if(n.tagName==="svg"||n.tagName==="SVG"||(n.getElementsByTagName&&n.getElementsByTagName("svg").length))walkSVG(n)}
+  try{
+    var obs=new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var m=muts[i];
+        if(m.type==="attributes"&&m.target&&m.target.tagName&&(m.target.tagName==="polyline"||m.target.tagName==="path")){
+          if(!m.target.dataset||!m.target.dataset.glassLock){recolor(m.target)}
+          continue;
+        }
+        walkNode(m.target);
+        for(var j=0;j<(m.addedNodes||[]).length;j++)walkNode(m.addedNodes[j]);
+      }
+    });
+    obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["stroke","fill"]});
+    document.addEventListener("DOMContentLoaded",function(){
+      walkSVG(document.body);
+      function icons(){
+        var as=document.querySelectorAll("a");
+        for(var i=0;i<as.length;i++){
+          var t=(as[i].dataset&&as[i].dataset.title?as[i].dataset.title:as[i].textContent||"").trim();
+          for(var k in ICONS){
+            if(t===k&&!as[i].querySelector(".glass-ico")){
+              var s=document.createElement("span");s.className="glass-ico";s.textContent=ICONS[k];
+              as[i].insertBefore(s,as[i].firstChild);break
+            }
+          }
+        }
+      }
+      icons();
+      new MutationObserver(icons).observe(document.body,{childList:true,subtree:true});
+    });
+  }catch(e){}
+})();
+</script>
+</head>
 
 	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
 		{% if (!blank_page): %}
