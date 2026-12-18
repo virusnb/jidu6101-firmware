@@ -56,7 +56,7 @@ svg polyline,svg path{stroke-linecap:round !important;stroke-linejoin:round !imp
 </style>
 <script>
 (function(){
-  var GM="{{ glassMode || 'advanced' }}"; window.GLASS_MODE=GM; var ICONS={"Status":"­ƒôè","System":"ÔÜÖ´©Å","Network":"­ƒîÉ","Logout":"ÔÅ╗","Overview":"­ƒº¡","Routing":"­ƒù║´©Å","Firewall":"­ƒº▒","System Log":"­ƒô£","Processes":"ÔÜÖ´©Å","Channel Analysis":"­ƒôí","Realtime Graphs":"­ƒôê","Administration":"­ƒöæ","Software":"­ƒôª","Startup":"ÔÅ▒´©Å","Scheduled Tasks":"ÔÅ░","LED Configuration":"­ƒÆí","Backup / Flash Firmware":"­ƒÆ¥","Reboot":"­ƒöü","Interfaces":"­ƒöî","Wireless":"­ƒôÂ","DHCP":"­ƒôï","DNS":"­ƒº¡","Diagnostics":"­ƒ®║"};
+  var GM="{{ glassMode || 'advanced' }}"; window.GLASS_MODE=GM; var ICONS={"Status":"📊","System":"⚙️","Network":"🌐","Logout":"⏻","Overview":"🧭","Routing":"🗺️","Firewall":"🧱","System Log":"📜","Processes":"⚙️","Channel Analysis":"📡","Realtime Graphs":"📈","Administration":"🔑","Software":"📦","Startup":"⏱️","Scheduled Tasks":"⏰","LED Configuration":"💡","Backup / Flash Firmware":"💾","Reboot":"🔁","Interfaces":"🔌","Wireless":"📶","DHCP":"📋","DNS":"🧭","Diagnostics":"🩺"};
   var PALETTE=["#7c8cff","#0affb4","#64d2ff","#ff3d9a","#ffd60a","#ff9f43","#a78bfa","#34d399"];
   var NAMED={green:"#0affb4",blue:"#7c8cff",red:"#ff453a",gray:"#9fb4ff",orange:"#ffd60a",yellow:"#ffd60a",black:"rgba(255,255,255,.22)",white:"rgba(245,247,255,.85)"};
   function hash(s){var h=0;for(var i=0;i<(s||"").length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h}
