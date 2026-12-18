@@ -74,6 +74,7 @@ jobs:
           FSEEDEOF
           sed -i 's/^          //' .config.seed
           printf '# CONFIG_PACKAGE_wpad-basic-mbedtls is not set\nCONFIG_PACKAGE_wpad-mbedtls=y\n' >> .config.seed
+          cp .config.seed .config
           make defconfig
 
       - name: Build (download, toolchain, image)
